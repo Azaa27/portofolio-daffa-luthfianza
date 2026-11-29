@@ -89,6 +89,15 @@ a.proj:hover h3{color:var(--orange)}
 .detail{display:none;scroll-margin-top:0}
 .detail:target{display:block}
 .page:has(.detail:target) .home{display:none}
+
+/* Page transition between the project list and a project detail */
+.page{transition:opacity .2s ease,transform .2s ease}
+.page.is-leaving{opacity:0;transform:translateY(6px)}
+@keyframes view-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.detail:target{animation:view-in .32s ease both}
+.home{animation:view-in .32s ease both}
+html.no-smooth{scroll-behavior:auto}
+@media (prefers-reduced-motion:reduce){.page{transition:none}.detail:target,.home{animation:none}}
 .back{color:#fff;font-weight:600;font-size:.88rem;padding:8px 14px;border-radius:999px;background:#222}
 .d-head{padding-top:24px}
 .d-head h1{font-size:clamp(1.6rem,7.5vw,2.1rem);margin:6px 0 10px}
@@ -236,6 +245,30 @@ a.proj:hover h3{color:var(--orange)}
 <article class="detail" id="slb-cihaurbeuti"><header class="nav"><div class="pill"><a class="brand" href="#top"><i>d</i>Daffa</a><a class="back" href="#projects">&larr; All projects</a></div></header><div class="d-head"><span class="chip o">Frontend Web Developer</span><h1>SLB Negeri Cihaurbeuti Website</h1><p class="lead">The website of SLB Negeri Cihaurbeuti, a state special-needs school in Ciamis, with information pages and online registration. I built the frontend: online forms, input validation, a dashboard, and registration modules.</p></div><div class="gal" tabindex="0" aria-label="SLB Negeri Cihaurbeuti Website screenshots, swipe to see more"><img src="images/slb-1.webp" width="1000" height="475" loading="lazy" alt="SLB Negeri Cihaurbeuti Website: About section"><img src="images/slb-2.webp" width="1000" height="475" loading="lazy" alt="SLB Negeri Cihaurbeuti Website: School levels"><img src="images/slb-3.webp" width="1000" height="475" loading="lazy" alt="SLB Negeri Cihaurbeuti Website: Vocational programs"></div><p class="hint">Swipe to see more screenshots</p><section class="d-sec"><h2>Features</h2><div class="card"><ul><li>Home page with a welcome section and registration button</li><li>School profile and history</li><li>School levels from kindergarten to senior high school</li><li>Types of special needs the school serves</li><li>Vocational programs such as agriculture, makeup, and culinary arts</li><li>Teachers and education staff section and an activity gallery</li><li>Message form for visitors</li></ul></div></section><section class="d-sec"><h2>Tools</h2><div class="tags"><span>PHP</span><span>Bootstrap</span></div></section><p class="note">The screenshots show text and illustration sections only. Photos of students and staff are left out for privacy.</p><a class="btn k back-btn" href="#projects">Back to all projects</a></article>
 <article class="detail" id="hais-q-final"><header class="nav"><div class="pill"><a class="brand" href="#top"><i>d</i>Daffa</a><a class="back" href="#projects">&larr; All projects</a></div></header><div class="d-head"><span class="chip o">Researcher and Developer</span><h1>Final Project: Information Security Awareness Analysis</h1><p class="lead">My bachelor thesis analyzes the information security awareness of Computer and Network Engineering students at SMKN 2 Banjar with the Human Aspects of Information Security Questionnaire. Expert judgments weight the questionnaire dimensions through the Analytic Hierarchy Process, and an interactive dashboard presents the results.</p></div><div class="shot ph"><b>HAIS-Q</b><small>No screenshots yet</small></div><section class="d-sec"><h2>Features</h2><div class="card"><ul><li>Questionnaire with 21 items on information security awareness</li><li>Weighting of the dimensions by five experts with the Analytic Hierarchy Process</li><li>Sample of 54 students from a population of 90</li><li>Interactive results dashboard built with Streamlit and Google Sheets</li><li>Statistical testing with PSPP</li><li>Design Science Research Methodology as the research approach</li></ul></div></section><section class="d-sec"><h2>Tools</h2><div class="tags"><span>Streamlit</span><span>Google Sheets</span><span>PSPP</span><span>Analytic Hierarchy Process</span></div></section><a class="btn k back-btn" href="#projects">Back to all projects</a></article>
 </div>
-<script>document.querySelectorAll('.menu nav a').forEach(function(a){a.addEventListener('click',function(){a.closest('details').removeAttribute('open')})})</script>
+<script>
+document.querySelectorAll('.menu nav a').forEach(function(a){a.addEventListener('click',function(){a.closest('details').removeAttribute('open')})});
+// Smooth fade when switching between the project list and a project detail
+(function(){
+  var page=document.querySelector('.page');
+  if(!page||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var links=document.querySelectorAll('a.card.proj, .detail a[href="#projects"], .detail a[href="#top"]');
+  links.forEach(function(a){
+    a.addEventListener('click',function(ev){
+      var target=a.getAttribute('href');
+      if(location.hash===target)return;
+      ev.preventDefault();
+      page.classList.add('is-leaving');
+      setTimeout(function(){
+        document.documentElement.classList.add('no-smooth');
+        location.hash=target;
+        var el=document.querySelector(target);
+        if(el){el.scrollIntoView();}else{window.scrollTo(0,0);}
+        page.classList.remove('is-leaving');
+        setTimeout(function(){document.documentElement.classList.remove('no-smooth');},60);
+      },200);
+    });
+  });
+})();
+</script>
 </body>
 </html>
